@@ -6,7 +6,7 @@
 //
 
 import SwiftUI
-
+import Kingfisher
 
 struct ArticleRow: View {
     
@@ -46,18 +46,14 @@ extension ArticleRow {
     
     @ViewBuilder
     var thumbnail: some View {
-        if let urlToImage = article.urlToImage, let url = URL(string: urlToImage) {
-            AsyncImage(url: url) { phase in
-                switch phase {
-                case .success(let image):
-                    image.resizable().scaledToFill()
-                default:
-                    placeholder
-                }
+        
+        KFImage(URL(string: article.urlToImage ?? ""))
+            .placeholder {
+                placeholder
             }
-        } else {
-            placeholder
-        }
+            .resizable()
+            .aspectRatio(contentMode: .fill)
+        
     }
 
     var placeholder: some View {

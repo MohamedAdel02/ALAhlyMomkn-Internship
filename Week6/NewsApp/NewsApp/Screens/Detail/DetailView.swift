@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import Kingfisher
 
 struct DetailView: View {
     
@@ -57,21 +58,14 @@ extension DetailView {
     
     @ViewBuilder
     var articleImage: some View {
-        if let urlToImage = article.urlToImage, let url = URL(string: urlToImage) {
-            AsyncImage(url: url) { phase in
-                switch phase {
-                case .success(let image):
-                    image.resizable().scaledToFill()
-                default:
-                    imagePlaceholder
-                }
+        
+        KFImage(URL(string: article.urlToImage ?? ""))
+            .placeholder {
+                imagePlaceholder
             }
-            .frame(height: 220)
-            .clipped()
-        } else {
-            imagePlaceholder
-                .frame(height: 220)
-        }
+            .resizable()
+            .aspectRatio(contentMode: .fill)
+
     }
 
     var imagePlaceholder: some View {
