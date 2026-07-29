@@ -16,14 +16,14 @@ struct DetailView: View {
 
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                articleImage
+                articleImage()
                 
                 VStack(alignment: .leading, spacing: 8) {
                     Text(article.title)
                         .font(.title2)
                         .fontWeight(.bold)
                     
-                    articleInfo
+                    articleInfo()
                     
                     if let description = article.description {
                         Text(description)
@@ -36,7 +36,7 @@ struct DetailView: View {
                             .padding(.top, 5)
                     }
                     
-                    articleLink
+                    articleLink()
                         .padding(.top, 12)
                 }
                 .padding(.horizontal, 15)
@@ -47,34 +47,24 @@ struct DetailView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
     
-}
-
-#Preview {
-    DetailView(article: MockData.mockArticle)
-}
-
-
-extension DetailView {
     
-    @ViewBuilder
-    var articleImage: some View {
+    func articleImage() -> some View {
         
         KFImage(URL(string: article.urlToImage ?? ""))
             .placeholder {
-                imagePlaceholder
+                imagePlaceholder()
             }
             .resizable()
             .aspectRatio(contentMode: .fill)
-
     }
 
-    var imagePlaceholder: some View {
+    func imagePlaceholder() -> some View {
         Rectangle()
             .fill(.gray.opacity(0.2))
             .overlay(Image(systemName: "photo").font(.largeTitle).foregroundStyle(.secondary))
     }
 
-    var articleInfo: some View {
+    func articleInfo() -> some View {
         HStack(spacing: 6) {
             if let author = article.author {
                 Text(author)
@@ -91,7 +81,7 @@ extension DetailView {
     }
 
     @ViewBuilder
-    var articleLink: some View {
+    func articleLink() -> some View {
         if let url = URL(string: article.url ?? "") {
             Link(destination: url) {
                 Label("Read full article", systemImage: "safari")
@@ -101,4 +91,10 @@ extension DetailView {
     }
     
 }
+
+
+#Preview {
+    DetailView(article: MockData.mockArticle)
+}
+
 

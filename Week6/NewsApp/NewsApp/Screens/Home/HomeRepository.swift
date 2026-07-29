@@ -7,15 +7,14 @@
 
 import Foundation
 
-protocol HomeRepositoryProtocol {
-    func fetchArticles() async throws -> [Article]
+struct HomeRepository {
+    
+    private let networkService = NetworkService()
+
+    func fetchTopHeadlines(country: String = "us") async throws -> [Article] {
+        let request = try NewsEndpoint.topHeadlines(country: country).asHTTPRequest()
+        let response = try await networkService.send(request, as: ArticlesResponse.self)
+        return response.articles
+    }
 }
 
-struct HomeRepository: HomeRepositoryProtocol {
-    
-    func fetchArticles() async throws -> [Article] {
-        let data = try await NetworkManager.shared.fetchData(url: K.api)
-        return try JSONDecoder().decode(ArticlesResponse.self, from: data).articles
-    }
-    
-}

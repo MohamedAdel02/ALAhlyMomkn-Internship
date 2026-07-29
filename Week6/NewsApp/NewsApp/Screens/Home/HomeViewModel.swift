@@ -10,7 +10,7 @@ import Foundation
 @Observable
 class HomeViewModel {
     
-    let homeREpository = HomeRepository()
+    private let repository = HomeRepository()
     var articles: [Article] = []
     var isLoading = false
     var errorMessage: String?
@@ -20,14 +20,13 @@ class HomeViewModel {
         isLoading = true
         Task {
             do {
-                articles = try await homeREpository.fetchArticles()
+                articles = try await repository.fetchTopHeadlines()
                 //print(articles)
-            } catch {
+            } catch let error as NetworkError {
                 print(error)
-                errorMessage = "Couldn't load news. Try again later"
+                errorMessage = "Couldn't load headlines: \(error)"
             }
             isLoading = false
         }
     }
-    
 }

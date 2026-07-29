@@ -14,7 +14,7 @@ struct ArticleRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            thumbnail
+            thumbnail()
                 .frame(width: 88, height: 88)
                 .clipShape(RoundedRectangle(cornerRadius: 10))
 
@@ -36,29 +36,26 @@ struct ArticleRow: View {
         }
         .padding(.vertical, 4)
     }
+    
+    
+    func thumbnail() -> some View {
+        
+        KFImage(URL(string: article.urlToImage ?? ""))
+            .placeholder {
+                placeholder()
+            }
+            .resizable()
+            .aspectRatio(contentMode: .fill)
+    }
+
+    func placeholder() -> some View {
+        Rectangle()
+            .fill(.gray.opacity(0.2))
+            .overlay(Image(systemName: "photo").foregroundStyle(.secondary))
+    }
 }
 
 #Preview {
     ArticleRow(article: MockData.mockArticle)
 }
 
-extension ArticleRow {
-    
-    @ViewBuilder
-    var thumbnail: some View {
-        
-        KFImage(URL(string: article.urlToImage ?? ""))
-            .placeholder {
-                placeholder
-            }
-            .resizable()
-            .aspectRatio(contentMode: .fill)
-        
-    }
-
-    var placeholder: some View {
-        Rectangle()
-            .fill(.gray.opacity(0.2))
-            .overlay(Image(systemName: "photo").foregroundStyle(.secondary))
-    }
-}

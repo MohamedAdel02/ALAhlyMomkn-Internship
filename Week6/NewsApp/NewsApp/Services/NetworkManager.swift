@@ -7,27 +7,72 @@
 
 import Foundation
 
+enum NetworkError: Error {
+    case invalidURL
+    case noConnectivity
+    case timeout
+    case unauthorized
+    case server(statusCode: Int)
+    case client(statusCode: Int)
+    case decoding(String)
+    case unknown(String)
+}
 
-struct NetworkManager {
+
+final class NetworkService {
     
-    static let shared = NetworkManager()
+    private let session: URLSession
+    private let decoder: JSONDecoder
     
-    private init() { }
-    
-    func fetchData(url: String) async throws -> Data {
-        
-        guard let url = URL(string: url) else {
-            throw URLError(.badURL)
-        }
-        
-        let (data, response) = try await URLSession.shared.data(from: url)
-        
-        guard let httpResponse = response as? HTTPURLResponse,
-              (200...299).contains(httpResponse.statusCode) else {
-            throw URLError(.badServerResponse)
-        }
-        
-        return data
+    init(session: URLSession = .shared, decoder: JSONDecoder = JSONDecoder()) {
+        self.session = session
+        self.decoder = decoder
     }
     
+    func send<T: Decodable>(_ request: HTTPRequest, as type: T.Type) async throws -> T {
+        
+        var urlRequest = URLRequest(url: request.url)
+        urlRequest.httpMethod = request.method.rawValue
+        urlRequest.httpBody = request.body
+        request.headers.forEach { key, value in
+            urlRequest.setValue(value, forHTTPHeaderField: key)
+        }
+        
+        let data: Data
+        let response: URLResponse
+        
+        do {
+            (data, response) = try await session.data(for: urlRequest)
+        } catch let error as URLError {
+            switch error.code {
+            case .notConnectedToInternet, .networkConnectionLost:
+                throw NetworkError.noConnectivity
+            case .timedOut:
+                throw NetworkError.timeout
+            default:
+                throw NetworkError.unknown(error.localizedDescription)
+            }
+        }
+        
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw NetworkError.unknown("Non-HTTP response")
+        }
+        
+        switch httpResponse.statusCode {
+        case 200...299:
+            break
+        case 401:
+            throw NetworkError.unauthorized
+        case 500...599:
+            throw NetworkError.server(statusCode: httpResponse.statusCode)
+        default:
+            throw NetworkError.client(statusCode: httpResponse.statusCode)
+        }
+        
+        do {
+            return try decoder.decode(T.self, from: data)
+        } catch {
+            throw NetworkError.decoding(String(describing: error))
+        }
+    }
 }
